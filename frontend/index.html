@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeInsight AI — Intelligent Code Assistant &amp; Repository Analyzer</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">&lt;/&gt;</div>
+        <div>
+          <div class="brand-title">CodeInsight AI</div>
+          <div class="brand-sub">RAG &bull; Transformers &bull; GitHub</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">&#9635;</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="assistant">
+          <span class="nav-icon">&#10022;</span>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-view="github">
+          <span class="nav-icon">&#9741;</span>
+          <span>GitHub Analyzer</span>
+        </button>
+        <button class="nav-item" data-view="knowledge">
+          <span class="nav-icon">&#9776;</span>
+          <span>Knowledge Base</span>
+        </button>
+        <button class="nav-item" data-view="models">
+          <span class="nav-icon">&#9881;</span>
+          <span>Models &amp; System</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="sidebarStatusPill">
+          <span class="dot" id="sidebarStatusDot"></span>
+          <div class="status-pill-text">
+            <div class="status-label" id="sidebarModelLabel">Checking backend...</div>
+            <div class="status-sub" id="sidebarProviderLabel">FastAPI + FAISS</div>
+          </div>
+        </div>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">Open API Swagger Docs &rarr;</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar (mobile toggle + page title) -->
+      <header class="topbar">
+        <button class="icon-btn mobile-only" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <div class="topbar-actions">
+          <span class="badge badge-neutral" id="topbarHardwareBadge">Hardware: Detecting...</span>
+          <span class="badge badge-info" id="topbarModelBadge">Model: Not loaded</span>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero-card">
+          <div>
+            <h2>Welcome to CodeInsight AI</h2>
+            <p class="muted">
+              Retrieval-Augmented Code Intelligence powered by LangChain, Hugging Face Sentence Transformers,
+              FAISS Vector Search, and Code-Oriented Transformer LLMs (Qwen2.5-Coder, DeepSeek-Coder, Code Llama).
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-jump-task="generate">Start Coding Assistant</button>
+            <button class="btn btn-secondary" data-jump-view="github">Analyze GitHub Repo</button>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Knowledge Base</div>
+            <div class="stat-value" id="dashKbDocs">0 Docs</div>
+            <div class="stat-meta" id="dashKbChunks">0 chunks &bull; 0 vectors</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">GitHub Repositories</div>
+            <div class="stat-value" id="dashRepoCount">0 Connected</div>
+            <div class="stat-meta" id="dashRepoIndexed">0 indexed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active LLM</div>
+            <div class="stat-value truncate" id="dashModelName">-</div>
+            <div class="stat-meta" id="dashModelMode">Mode: -</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Conversations</div>
+            <div class="stat-value" id="dashConvCount">0</div>
+            <div class="stat-meta" id="dashEmbedModel">Embeddings: -</div>
+          </div>
+        </div>
+
+        <!-- Quick Feature Access -->
+        <div class="section-header">
+          <h3>Core AI Assistant Features</h3>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card" data-jump-task="generate">
+            <div class="feature-title">Code Generation</div>
+            <p>Generate clean multi-language code from natural language requirements.</p>
+          </button>
+          <button class="feature-card" data-jump-task="explain">
+            <div class="feature-title">Code Explanation</div>
+            <p>Walk through execution flow, algorithms, and time/space complexity.</p>
+          </button>
+          <button class="feature-card" data-jump-task="debug">
+            <div class="feature-title">Code Debugging</div>
+            <p>Detect syntax &amp; logical errors with root-cause fixes and diffs.</p>
+          </button>
+          <button class="feature-card" data-jump-task="optimize">
+            <div class="feature-title">Code Optimization</div>
+            <p>Improve time/memory complexity, readability, and data structures.</p>
+          </button>
+          <button class="feature-card" data-jump-task="document">
+            <div class="feature-title">Code Documentation</div>
+            <p>Produce docstrings, parameter specs, and README usage docs.</p>
+          </button>
+        </div>
+
+        <!-- Two-Column Activity -->
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Conversations</h3>
+              <button class="btn-link" data-jump-view="assistant">View all</button>
+            </div>
+            <div id="dashRecentConvs" class="list-stack">
+              <div class="empty-state">No conversations yet. Ask a coding question to begin.</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Connected GitHub Repositories</h3>
+              <button class="btn-link" data-jump-view="github">Manage</button>
+            </div>
+            <div id="dashRecentRepos" class="list-stack">
+              <div class="empty-state">No repositories connected yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AI ASSISTANT WORKSPACE -->
+      <section class="view" id="view-assistant">
+        <div class="assistant-layout">
+          <!-- Conversation History Sidebar -->
+          <div class="conv-sidebar panel">
+            <div class="panel-header">
+              <h3>Conversations</h3>
+              <button class="btn btn-sm btn-primary" id="newConvBtn">+ New</button>
+            </div>
+            <div id="convList" class="conv-list">
+              <div class="empty-state">No saved conversations.</div>
+            </div>
+          </div>
+
+          <!-- Chat Workspace -->
+          <div class="chat-workspace panel">
+            <!-- Task Controls -->
+            <div class="assistant-toolbar">
+              <div class="control-group">
+                <label for="taskSelect">Task</label>
+                <select id="taskSelect">
+                  <option value="query">Q&amp;A (RAG)</option>
+                  <option value="generate">Generate Code</option>
+                  <option value="explain">Explain Code</option>
+                  <option value="debug">Debug Code</option>
+                  <option value="optimize">Optimize Code</option>
+                  <option value="document">Document Code</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="languageSelect">Language</label>
+                <select id="languageSelect">
+                  <option value="python">Python</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="java">Java</option>
+                  <option value="cpp">C++</option>
+                  <option value="c">C</option>
+                  <option value="go">Go</option>
+                  <option value="rust">Rust</option>
+                  <option value="sql">SQL</option>
+                  <option value="html">HTML</option>
+                  <option value="css">CSS</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="topKSelect">Top-K</label>
+                <select id="topKSelect">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+              <label class="toggle-control">
+                <input type="checkbox" id="useRagToggle" checked />
+                <span>Use Knowledge-Base RAG</span>
+              </label>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="chat-messages" id="assistantMessages">
+              <div class="empty-chat">
+                <h3>CodeInsight AI Assistant</h3>
+                <p class="muted">
+                  Ask a programming question, or select <strong>Generate</strong>, <strong>Explain</strong>,
+                  <strong>Debug</strong>, <strong>Optimize</strong>, or <strong>Document</strong> above.
+                  Retrieved knowledge-base sources appear alongside responses.
+                </p>
+              </div>
+            </div>
+
+            <!-- Composer -->
+            <form class="composer" id="assistantForm">
+              <div id="codeInputWrapper" class="code-input-wrapper">
+                <div class="code-input-header">
+                  <span>Source Code Input</span>
+                  <button type="button" class="btn-link" id="toggleCodeBtn">Hide</button>
+                </div>
+                <textarea
+                  id="codeInput"
+                  class="code-textarea"
+                  rows="5"
+                  placeholder="Paste code here (required for Explain, Debug, Optimize, Document; optional for Q&A/Generate)..."
+                ></textarea>
+                <input
+                  type="text"
+                  id="errorMsgInput"
+                  class="input hidden"
+                  placeholder="Optional: Paste traceback or error message (for Debug)..."
+                />
+              </div>
+
+              <div class="prompt-row">
+                <textarea
+                  id="promptInput"
+                  rows="2"
+                  placeholder="Describe your task or ask a programming question (Cmd/Ctrl + Enter to submit)..."
+                  required
+                ></textarea>
+                <div class="composer-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" id="showCodeBtn" style="display:none;">+ Code</button>
+                  <button type="submit" class="btn btn-primary" id="assistantSubmitBtn">Run Assistant</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GITHUB REPOSITORY ANALYZER -->
+      <section class="view" id="view-github">
+        <!-- Connect Bar -->
+        <div class="panel connect-panel">
+          <form id="connectRepoForm" class="connect-form">
+            <div class="form-field flex-2">
+              <label for="repoUrlInput">GitHub Repository URL</label>
+              <input
+                type="url"
+                id="repoUrlInput"
+                class="input"
+                placeholder="https://github.com/owner/repository"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="repoBranchInput">Branch (optional)</label>
+              <input type="text" id="repoBranchInput" class="input" placeholder="default branch" />
+            </div>
+            <div class="form-field">
+              <label for="repoTokenInput">GitHub Token (private repos only)</label>
+              <input
+                type="password"
+                id="repoTokenInput"
+                class="input"
+                placeholder="ghp_... (optional, never stored)"
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="connectRepoBtn">Connect &amp; Index</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="github-layout">
+          <!-- Connected Repos List + File Explorer -->
+          <div class="repo-sidebar">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Connected Repos</h3>
+                <button class="btn-link" id="refreshReposBtn">Refresh</button>
+              </div>
+              <div id="repoList" class="repo-list">
+                <div class="empty-state">No repositories connected.</div>
+              </div>
+            </div>
+
+            <div class="panel file-explorer-panel">
+              <div class="panel-header">
+                <h3>File Explorer</h3>
+                <span class="badge badge-neutral" id="fileCountBadge">0 files</span>
+              </div>
+              <input type="text" id="fileFilterInput" class="input input-sm" placeholder="Filter files..." />
+              <div id="repoFileList" class="file-tree">
+                <div class="empty-state">Select an indexed repository to browse files.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Repository Workspace -->
+          <div class="repo-main">
+            <div class="panel repo-header-card" id="repoOverviewCard">
+              <div class="empty-state">
+                Connect or select a GitHub repository on the left to inspect files, check indexing progress,
+                and run repository-level RAG analysis.
+              </div>
+            </div>
+
+            <!-- Selected File Viewer (collapsible) -->
+            <div class="panel hidden" id="fileViewerPanel">
+              <div class="panel-header">
+                <div>
+                  <h3 id="viewerFileName">file.py</h3>
+                </div>
+                <div class="row-actions">
+                  <button class="btn btn-sm btn-primary" id="askAboutFileBtn">Ask AI about this file</button>
+                  <button class="btn btn-sm btn-secondary" id="closeFileViewerBtn">Close</button>
+                </div>
+              </div>
+              <pre class="code-viewer" id="fileViewerContent"></pre>
+            </div>
+
+            <!-- One-click Repo Analysis & Chat -->
+            <div class="panel repo-chat-panel">
+              <div class="analysis-bar" id="analysisButtonsBar">
+                <button class="chip-btn" data-analysis="overview">Project Overview</button>
+                <button class="chip-btn" data-analysis="architecture">Architecture</button>
+                <button class="chip-btn" data-analysis="folder_structure">Folder Structure</button>
+                <button class="chip-btn" data-analysis="entry_point">Entry Point</button>
+                <button class="chip-btn" data-analysis="execution_flow">Execution Flow</button>
+                <button class="chip-btn" data-analysis="tech_stack">Tech Stack</button>
+                <button class="chip-btn" data-analysis="bugs">Find Bugs</button>
+                <button class="chip-btn" data-analysis="performance">Performance</button>
+                <button class="chip-btn" data-analysis="duplicates">Duplicates</button>
+                <button class="chip-btn" data-analysis="readme">Generate README</button>
+                <button class="chip-btn" data-analysis="how_to_run">How to Run</button>
+                <button class="chip-btn" data-analysis="new_module">Suggest New Module</button>
+              </div>
+
+              <div id="repoTargetFileBanner" class="target-file-banner hidden">
+                <span>Filtering context to file: <strong id="repoTargetFileLabel"></strong></span>
+                <button class="btn-link" id="clearTargetFileBtn">Clear filter</button>
+              </div>
+
+              <div class="chat-messages" id="repoMessages">
+                <div class="empty-chat">
+                  <h3>Repository-Aware RAG Chat</h3>
+                  <p class="muted">
+                    Use the quick analysis actions above or ask any question about architecture, functions,
+                    cross-file data flow, bugs, or documentation.
+                  </p>
+                </div>
+              </div>
+
+              <form class="composer" id="repoQueryForm">
+                <div class="prompt-row">
+                  <textarea
+                    id="repoQueryInput"
+                    rows="2"
+                    placeholder="Ask a question about the selected repository..."
+                    required
+                  ></textarea>
+                  <button type="submit" class="btn btn-primary" id="repoQuerySubmitBtn">Ask Repo</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: KNOWLEDGE BASE WORKSPACE -->
+      <section class="view" id="view-knowledge">
+        <div class="panel upload-panel">
+          <div class="upload-dropzone" id="kbDropzone">
+            <div>
+              <h3>Upload Programming Documentation</h3>
+              <p class="muted">
+                Supported formats: PDF, Markdown, TXT, Python, JavaScript, TypeScript, Java, C/C++, Go, Rust, SQL, JSON, YAML (Max 10 MB)
+              </p>
+            </div>
+            <div class="row-actions">
+              <input
+                type="file"
+                id="kbFileInput"
+                class="hidden"
+                multiple
+                accept=".pdf,.txt,.md,.markdown,.rst,.py,.js,.jsx,.ts,.tsx,.java,.c,.h,.cpp,.hpp,.go,.rs,.html,.css,.sql,.json,.yaml,.yml"
+              />
+              <button type="button" class="btn btn-primary" id="kbUploadBtn">Select Files</button>
+              <button type="button" class="btn btn-secondary" id="kbReindexBtn">Re-index All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Documents</div>
+            <div class="stat-value" id="kbTotalDocs">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Indexed Documents</div>
+            <div class="stat-value" id="kbIndexedDocs">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Chunks</div>
+            <div class="stat-value" id="kbTotalChunks">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">FAISS Vectors</div>
+            <div class="stat-value" id="kbVectorCount">0</div>
+            <div class="stat-meta" id="kbStoreStatus">Not built</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Indexed Knowledge-Base Documents</h3>
+            <button class="btn-link" id="kbRefreshBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Document Name</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Chunks</th>
+                  <th>Status</th>
+                  <th>Indexed At</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="kbDocumentsBody">
+                <tr><td colspan="7" class="empty-cell">No documents uploaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: MODELS & SYSTEM -->
+      <section class="view" id="view-models">
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Active LLM &amp; Provider Configuration</h3>
+            </div>
+            <form id="modelConfigForm" class="stack-form">
+              <div class="form-field">
+                <label for="providerSelect">Inference Provider</label>
+                <select id="providerSelect" class="input">
+                  <option value="local_hf">Local Hugging Face Transformers (PyTorch)</option>
+                  <option value="hf_inference">External: Hugging Face Inference API</option>
+                  <option value="openai_compatible">External: OpenAI-Compatible API (vLLM / Ollama / Router)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="modelIdSelect">Model ID</label>
+                <select id="modelIdSelect" class="input"></select>
+              </div>
+              <div class="form-field" id="hfTokenField" style="display:none;">
+                <label for="hfApiTokenInput">Hugging Face API Token (runtime only, never saved to disk)</label>
+                <input type="password" id="hfApiTokenInput" class="input" placeholder="hf_..." autocomplete="off" />
+              </div>
+              <div class="form-field" id="openaiBaseField" style="display:none;">
+                <label for="apiBaseUrlInput">API Base URL</label>
+                <input type="url" id="apiBaseUrlInput" class="input" placeholder="http://localhost:11434/v1" />
+              </div>
+              <div class="form-field" id="openaiKeyField" style="display:none;">
+                <label for="apiKeyInput">API Key (optional for local Ollama/vLLM)</label>
+                <input type="password" id="apiKeyInput" class="input" placeholder="sk-..." autocomplete="off" />
+              </div>
+              <div class="row-actions">
+                <button type="submit" class="btn btn-primary" id="applyModelBtn">Apply &amp; Load Model</button>
+              </div>
+              <p class="muted small" id="modelStatusNote">
+                Note: Loading a local Hugging Face model downloads weights on first run and caches them locally.
+              </p>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>System &amp; Hardware Diagnostics</h3>
+              <button class="btn-link" id="refreshSystemBtn">Refresh</button>
+            </div>
+            <div id="hardwareDetails" class="kv-list">
+              <div class="empty-state">Loading hardware status...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Supported Candidate Code Transformer Models</h3>
+          </div>
+          <div id="candidateModelsGrid" class="candidate-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/assistant.js"></script>
+  <script src="/js/github.js"></script>
+  <script src="/js/knowledge.js"></script>
+</body>
+</html>
