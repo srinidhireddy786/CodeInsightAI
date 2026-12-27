@@ -1,0 +1,38 @@
+[
+  {
+    "document_id": "doc_65cc5940208e",
+    "filename": "app.py",
+    "file_type": ".py",
+    "size_bytes": 4078,
+    "status": "indexed",
+    "chunk_count": 14,
+    "uploaded_at": "2026-12-14T14:24:51.923560+00:00",
+    "indexed_at": "2026-12-14T14:24:53.654726+00:00",
+    "error": null,
+    "source_path": "/Users/sriramreddy/Desktop/CodeInsightAI/backend/app/storage/knowledge_base/files/doc_65cc5940208e_app.py"
+  },
+  {
+    "document_id": "doc_498f808e4720",
+    "filename": "README.md",
+    "file_type": ".md",
+    "size_bytes": 956,
+    "status": "indexed",
+    "chunk_count": 2,
+    "uploaded_at": "2026-12-14T14:27:52.228143+00:00",
+    "indexed_at": "2026-12-14T14:27:53.253676+00:00",
+    "error": null,
+    "source_path": "/Users/sriramreddy/Desktop/CodeInsightAI/backend/app/storage/knowledge_base/files/doc_498f808e4720_README.md"
+  },
+  {
+    "document_id": "doc_2cd4d128957e",
+    "filename": "one.py",
+    "file_type": ".py",
+    "size_bytes": 31,
+    "status": "indexed",
+    "chunk_count": 1,
+    "uploaded_at": "2026-12-15T06:03:40.243337+00:00",
+    "indexed_at": "2026-12-15T06:03:40.640594+00:00",
+    "error": null,
+    "source_path": "/Users/sriramreddy/Desktop/CodeInsightAI/backend/app/storage/knowledge_base/files/doc_2cd4d128957e_one.py"
+  }
+]
